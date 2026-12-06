@@ -34,7 +34,6 @@ Gaurav Sood
 - [appeler/ethnicolr_v2](https://github.com/appeler/ethnicolr_v2) — Replication materials + ms for name to race models
 - [appeler/ethnicolr2](https://github.com/appeler/ethnicolr2) — Maintenance-only preservation of legacy name-based race and ethnicity models. Use appeler/ethnicolr for new projects.
 - [appeler/ethnicolor](https://github.com/appeler/ethnicolor) — Race and Ethnicity based on name using data from census, voter reg. files, etc.
-- [appeler/edit_names](https://github.com/appeler/edit_names) — Predict Race and Ethnicity Based on Race/Ethnicity of "Nearest" Names
 
 _Powered by [Adjacent](https://github.com/gojiplus/adjacent)_
 
