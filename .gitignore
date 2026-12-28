@@ -1,2 +1,8 @@
-
 .DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+/data/*
+!/data/manifest.yaml
+*.pt

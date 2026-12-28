@@ -1,0 +1,5 @@
+source: https://doi.org/10.7910/DVN/UBIG3F
+archive: 20220621_VoterDetail_2.7z
+input: fl_reg_name_race_2022.csv.gz
+sha256: 6792b0dd5257acf5d8ef84c56f481422ac3a25d264fe5934c8bfde14b1a1a483
+records: 15455110

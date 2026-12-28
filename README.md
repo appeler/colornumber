@@ -1,26 +1,31 @@
-## Color Number
+# Color Number
 
-Models that predict race/ethnicity based on the name often formalize the problem as a classification problem (see Sood and Laohaprapanon 2018, etc.). However, if name is the only thing we know about a person, there is generally no unique mapping to a race/ethnicity. Instead, there is a distribution, e.g., XX% identify as White, YY% as Asian, etc. Posing the regression problem as a classification involves making one of two choices---classifying to the mode, which involves losing data, or keeping the training data in a way that there is no unique mapping between a name (string) and race (Sood and Laohaprapanon 2018 choose this option). (To get calibrated probability estimates, the training data needs to be a random sample of the population though calibration for less popular names is likely to be poor given variability stemming from sampling.) A simpler (better) way to formalize the problem is to formalize it as a multi-value regression problem --- predict the race/ethnic distribution of each name. Using the Florida Voting Registration Data for 2022, we estimate a set of models that predict the distribution of race/ethnicity per name.
+People with the same surname can identify with different racial and ethnic groups. If nine of ten people with a surname identify with one group and one identifies with another, the most common group tells us little about that tenth of the distribution. Can we predict the shares for a surname we have never seen?
 
-Our y variable is multi-output:
+Using the 2022 Florida voter registration file, we compare models that learn all five shares with a classifier that learns which group is most common. We evaluate each on the same [held-out surnames](results/README.md). Learning the shares reduces large errors in the MLP comparison. Learning the most common group yields a smaller average absolute error but understates the mean share of people in the Other category.
 
-p_asian, p_white, p_black, p_hispanic, p_other
+## What we measure
 
-Our input variable is the name string. 
+We trim and lowercase surnames, exclude names shorter than two characters and omit unknown responses. We combine Native American and multiracial responses with Other. For each surname with at least five known responses, we divide each of the five group counts by the total number of known responses. A group represented by one person still counts. Each surname gets the same weight. The observed shares can be noisy, especially for rare names. They describe registered voters who reported a category in Florida in 2022. These results do not establish anyone's identity or the shares in another population.
 
-After estimation, we normalize the outputs for it to sum of 1.
+We sort the 218,905 surname rows, then randomly split them once into 80% training and 20% test data (seed 21). We learn the vocabulary and constant benchmark from the training rows alone. Each model trains for ten epochs with Adam, seed 42 and mean squared loss. A softmax converts the five outputs into nonnegative shares that sum to one.
 
-We produce the data by grouping data by last_name and producing the data. We then split the data into train/test at 80/20. We use a loss function that is the mean absolute squared loss. (We also try L1Loss and cross-entropy loss.) We fit a MLP, LSTM, and a transformer model to predict the distribution of probabilities. 
+* The [MLP](notebooks/multioutput_regressor_lastname_mlp.ipynb) uses character and character-pair counts. The two runs differ only in their targets. The classifier puts one on the most common group, splitting that weight equally in a tie. We score its probability outputs against the observed shares.
+* The [LSTM](notebooks/multioutput_regressor_lastname_lstm.ipynb) and [Transformer](notebooks/multioutput_regressor_lastname_transformer.ipynb) read ordered character pairs. Unseen pairs and padding have different codes.
 
-## Todo
+We report mean absolute error in percentage points and mean squared error in proportions. We also report how often each model picks the most common group among names with a unique largest group. This last measure gives equal credit to forecasts of 51% and 99% when both pick the right group.
 
-We compare how treating the same problem as a classification problem leads to performance differences in the performance metric of interest: mean absolute difference to the underlying prob. distribution. (We also try cross-entropy.)
+## Reproduce the comparison
 
-### Scripts
+Obtain authorized access to the [Florida data](https://doi.org/10.7910/DVN/UBIG3F) and prepare the [2022 extract](https://github.com/appeler/ethnicolr/tree/master/scripts/data-acquisition/fl_voter_reg). The [manifest](data/manifest.yaml) identifies the exact input. The required fields are `name_last` and `race`. With Python 3.13 or 3.14 in a virtual environment, run from this directory.
 
-* [MLP](notebooks/multioutput_regressor_lastname_mlp.ipynb)
-* [LSTM](notebooks/multioutput_regressor_lastname_lstm.ipynb)
-* [Transformer](notebooks/multioutput_regressor_lastname_transformer.ipynb)
+```sh
+python3 -m pip install -r requirements.txt
+make analysis INPUT=/path/to/fl_reg_name_race_2022.csv.gz
+make ci-docker
+```
+
+The three notebooks run the same implementation. Set `FLORIDA_CSV` to the path of the extract or place it in `data/`. Only [aggregate results](results/) belong in Git. Predictions keyed by surname, observed shares, model weights and vocabulary stay under `data/`. The tests use synthetic rows and require no voter data.
 
 ### Authors
 
